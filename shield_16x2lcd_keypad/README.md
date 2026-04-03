@@ -121,7 +121,7 @@ The shield uses a resistor ladder to map each button to a different ADC voltage.
                │
                ❚ R2             ┌────────────┐
      RIGHT     │                │ R2 = 2K2 Ω │
-  ┌────●⎺⎺●────┼────● ADC0     │Button  ADC0│
+  ┌────●⎺⎺●────┼────● ADC0      │Button  ADC0│
   │            │                │------------│
   │            ❚ R3  330 Ω      │RIGHT   0   │
   │    UP      │                │UP      133 │
@@ -209,6 +209,7 @@ make clean        # Clean all
 
 ```bash
 make SIM=1              # Compile for simulation
+make SIMTEST=1          # Compile for off-target testing with emulator
 make sim                # Run with simavr
 make sim-gdb            # Run with simavr in GDB mode
 ```
@@ -216,9 +217,9 @@ make sim-gdb            # Run with simavr in GDB mode
 ### Flashing to Hardware
 
 ```bash
-make flash              # Build and flash to AVR
-make fuse               # Set AVR fuses
-make serial-monitor     # Open serial monitor
+make -C tests/target flash              # Build and flash to AVR
+make -C tests/target fuse               # Set AVR fuses
+make -C tests/target serial-monitor     # Open serial monitor
 ```
 
 ### Other Build Targets
@@ -240,7 +241,19 @@ make help               # Show available targets
 | `SIMTEST` | (unset) | Compile for off-target testing |
 | `OPTIM` | -Os | Compiler optimization level |
 
+## Example: Complete Demo
+
+See `tests/target/main.c` for a complete demo that initializes the LCD and displays which button is pressed.
+
 ---
+
+## Dependencies
+
+This shield library depends on:
+
+- **avr-portable**: Hardware abstraction layer for GPIO/ADC/timers
+- **avr-utils**: Utility macros and ASCII constants
+- **avr-lcd**: LCD driver library (for the test firmware)
 
 ## Directory Structure
 
@@ -261,18 +274,6 @@ shield_16x2lcd_keypad/
 |-- Makefile.common
 `-- README.md
 ```
-
-## Dependencies
-
-This shield library depends on:
-
-- **avr-portable**: Hardware abstraction layer for GPIO/ADC/timers
-- **avr-utils**: Utility macros and ASCII constants
-- **avr-lcd**: LCD driver library (for the test firmware)
-
-## Example: Complete Demo
-
-See `tests/target/main.c` for a complete demo that initializes the LCD and displays which button is pressed.
 
 ---
 
