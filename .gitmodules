@@ -1,0 +1,9 @@
+[submodule "shield_16x2lcd_keypad/lib/avr-lcd"]
+	path = shield_16x2lcd_keypad/lib/avr-lcd
+	url = https://github.com/notweerdmonk/avr-lcd
+[submodule "shield_16x2lcd_keypad/lib/avr-utils"]
+	path = shield_16x2lcd_keypad/lib/avr-utils
+	url = https://github.com/notweerdmonk/avr-utils
+[submodule "shield_16x2lcd_keypad/lib/avr-portable"]
+	path = shield_16x2lcd_keypad/lib/avr-portable
+	url = https://github.com/notweerdmonk/avr-portable
