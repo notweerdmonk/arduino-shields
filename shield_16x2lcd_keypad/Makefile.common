@@ -183,8 +183,6 @@ endef
 $(DEP_LIBS_MODULES):
 		$(BUILD_DEP_LIBS)
 
-.PHONY: $(DEP_LIBS_MODULES)
-
 %.o: %.S
 	$(COMPILE) -x assembler-with-cpp -c $< -o $@
 
