@@ -53,27 +53,30 @@ make help         # Show available targets
 
 ### Build a Single Shield
 
+The `shield_16x2lcd_keypad` shall be used for the subsequent examples. Replace `shield_16x2lcd_keypad` with the name of the desired shield.
+
 ```bash
-make -C shield_16x2lcd_keypad              # Build shield
-make -C shield_16x2lcd_keypad build-lib    # Library only
-make -C shield_16x2lcd_keypad build-tests  # Tests only
-make -C shield_16x2lcd_keypad clean        # Clean shield
+make -C shield_16x2lcd_keypad               # Build shield
+make -C shield_16x2lcd_keypad build-lib     # Library only
+make -C shield_16x2lcd_keypad build-tests   # Tests only
+make -C shield_16x2lcd_keypad clean         # Clean shield
 ```
 
 ### Simulation
 
 ```bash
-make -C shield_16x2lcd_keypad SIM=1    # Compile for simulation
-make -C shield_16x2lcd_keypad sim      # Run with simavr
-make -C shield_16x2lcd_keypad sim-gdb  # Run with GDB
+make -C shield_16x2lcd_keypad SIM=1       # Compile for simulation
+make -C shield_16x2lcd_keypad SIMTEST=1   # Compile for off-target testing with emulator
+make -C shield_16x2lcd_keypad sim         # Run with simavr
+make -C shield_16x2lcd_keypad sim-gdb     # Run with GDB
 ```
 
 ### Flashing to Hardware
 
 ```bash
-make -C shield_16x2lcd_keypad flash            # Build and flash
-make -C shield_16x2lcd_keypad fuse             # Set AVR fuses
-make -C shield_16x2lcd_keypad serial-monitor   # Open serial monitor
+make -C shield_16x2lcd_keypad/tests/target flash            # Build and flash
+make -C shield_16x2lcd_keypad/tests/target fuse             # Set AVR fuses
+make -C shield_16x2lcd_keypad/tests/target serial-monitor   # Open serial monitor
 ```
 
 ---
