@@ -30,7 +30,7 @@
 #include <avr_lcd.h>
 #include <util/delay.h>
 #include <avr/sleep.h>
-#include <port.h>
+#include <avr_portable.h>
 
 #include <shield_16x2lcd_keypad.h>
 
