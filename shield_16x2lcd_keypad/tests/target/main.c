@@ -278,26 +278,26 @@ int main() {
 
   for (;;) {
     uint8_t btn = shield_16x2lcd_keypad_debounce_button(0);
-    if (btn == BUTTON_NONE) {
+    if (btn == BTN_NONE) {
       continue;
     }
 
     avr_lcd_newline();
 
     switch (btn) {
-      case BUTTON_RIGHT:
+      case BTN_RIGHT:
         avr_lcd_put_string("right");
         break;
-      case BUTTON_UP:
+      case BTN_UP:
         avr_lcd_put_string("up");
         break;
-      case BUTTON_DOWN:
+      case BTN_DOWN:
         avr_lcd_put_string("down");
         break;
-      case BUTTON_LEFT:
+      case BTN_LEFT:
         avr_lcd_put_string("left");
         break;
-      case BUTTON_SELECT:
+      case BTN_SELECT:
         avr_lcd_put_string("select");
         break;
     };

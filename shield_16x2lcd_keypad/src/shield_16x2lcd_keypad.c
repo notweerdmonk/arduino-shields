@@ -39,7 +39,7 @@
 /** @brief Cached button state, updated by ADC interrupt service routine. */
 static
 volatile
-uint16_t SHIELD_IDENTIFIER_INTERNAL(button) = BUTTON_NONE;
+uint16_t SHIELD_IDENTIFIER_INTERNAL(button) = BTN_NONE;
 
 /**
  * @brief ADC conversion complete interrupt handler.
@@ -58,26 +58,26 @@ uint16_t SHIELD_IDENTIFIER(adc_to_button)() {
   uint16_t val = PORT_ADC_DATA_REGISTER;
 
   switch (val) {
-    case 0 ... BUTTON_RIGHT_VAL:
-      return BUTTON_RIGHT;
-    case BUTTON_UP_VAL - BUTTON_TOLERANCE ... BUTTON_UP_VAL + BUTTON_TOLERANCE:
-      return BUTTON_UP;
-    case BUTTON_DOWN_VAL - BUTTON_TOLERANCE ... BUTTON_DOWN_VAL + BUTTON_TOLERANCE:
-      return BUTTON_DOWN;
-    case BUTTON_LEFT_VAL - BUTTON_TOLERANCE ... BUTTON_LEFT_VAL + BUTTON_TOLERANCE:
-      return BUTTON_LEFT;
-    case BUTTON_SELECT_VAL - BUTTON_TOLERANCE ... BUTTON_SELECT_VAL + BUTTON_TOLERANCE:
-      return BUTTON_SELECT;
+    case 0 ... BTN_RIGHT_VAL:
+      return BTN_RIGHT;
+    case BTN_UP_VAL - BTN_TOLERANCE ... BTN_UP_VAL + BTN_TOLERANCE:
+      return BTN_UP;
+    case BTN_DOWN_VAL - BTN_TOLERANCE ... BTN_DOWN_VAL + BTN_TOLERANCE:
+      return BTN_DOWN;
+    case BTN_LEFT_VAL - BTN_TOLERANCE ... BTN_LEFT_VAL + BTN_TOLERANCE:
+      return BTN_LEFT;
+    case BTN_SELECT_VAL - BTN_TOLERANCE ... BTN_SELECT_VAL + BTN_TOLERANCE:
+      return BTN_SELECT;
     default:
       ;
   }
-  return BUTTON_NONE;
+  return BTN_NONE;
 }
 
 /**
  * @brief Read the currently pressed button on the keypad.
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
- * BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BTN_RIGHT, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_SELECT,
+ * or BTN_NONE)
  *
  * If interrupt mode is enabled, returns the cached button state.
  * Otherwise, performs a synchronous ADC conversion and returns the result.
@@ -89,7 +89,7 @@ uint8_t SHIELD_IDENTIFIER(button)() {
     return SHIELD_IDENTIFIER_INTERNAL(button);
   }
 
-  PORT_ADC_SET_CHAN(BUTTON_ADC_CHAN);
+  PORT_ADC_SET_CHAN(BUTTONS_ADC_CHAN);
   PORT_ADC_START_CONVERSION();
 
   /* Wait for conversion to complete */
@@ -101,8 +101,8 @@ uint8_t SHIELD_IDENTIFIER(button)() {
 /**
  * @brief Read and debounce the currently pressed button.
  * @param long_press If non-zero, wait for a long press (held for ~2 seconds)
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
- * BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BTN_RIGHT, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_SELECT,
+ * or BTN_NONE)
  *
  * Reads the button with software debouncing. In interrupt mode, requires more
  * consecutive stable readings (1024 samples) to filter noise. In polling mode,
@@ -111,32 +111,32 @@ uint8_t SHIELD_IDENTIFIER(button)() {
  */
 uint8_t SHIELD_IDENTIFIER(debounce_button)(uint8_t long_press) {
   enum {
-    BUTTON_DEBOUNCE_COUNT = 256,
-    BUTTON_DEBOUNCE_COUNT_WITH_INTERRUPT = 1024
+    BTN_DEBOUNCE_COUNT = 256,
+    BTN_DEBOUNCE_COUNT_WITH_INTERRUPT = 1024
   };
-  static uint8_t last_button = BUTTON_NONE;
+  static uint8_t last_button = BTN_NONE;
   static uint16_t debounce_counter = 0;
 
   uint8_t current_button = SHIELD_IDENTIFIER(button)();
 
   do {
-    if (current_button == BUTTON_NONE) {
+    if (current_button == BTN_NONE) {
       break;
     }
 
     if (PORT_ADC_IS_INTERRUPT_ENABLED()) {
-      if (++debounce_counter < BUTTON_DEBOUNCE_COUNT_WITH_INTERRUPT) {
-        return BUTTON_NONE;
+      if (++debounce_counter < BTN_DEBOUNCE_COUNT_WITH_INTERRUPT) {
+        return BTN_NONE;
       }
-    } else if (++debounce_counter < BUTTON_DEBOUNCE_COUNT) {
-      return BUTTON_NONE;
+    } else if (++debounce_counter < BTN_DEBOUNCE_COUNT) {
+      return BTN_NONE;
     }
 
     current_button = SHIELD_IDENTIFIER(button)();
 
     if (last_button == current_button) {
       if (!long_press) {
-        current_button = BUTTON_NONE;
+        current_button = BTN_NONE;
       }
       break;
     }

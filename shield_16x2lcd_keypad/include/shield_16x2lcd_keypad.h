@@ -93,40 +93,40 @@
  * used to identify which button is pressed on the resistor ladder.
  */
 enum {
-  BUTTON_TOLERANCE  = 50,
-  BUTTON_RIGHT_VAL  = 50,
-  BUTTON_UP_VAL     = 146,
-  BUTTON_DOWN_VAL   = 329,
-  BUTTON_LEFT_VAL   = 505,
-  BUTTON_SELECT_VAL = 740,
-  BUTTON_NONE_VAL   = 1023
+  BTN_TOLERANCE  = 50,
+  BTN_RIGHT_VAL  = 50,
+  BTN_UP_VAL     = 146,
+  BTN_DOWN_VAL   = 329,
+  BTN_LEFT_VAL   = 505,
+  BTN_SELECT_VAL = 740,
+  BTN_NONE_VAL   = 1023
 };
 
 /**
  * @brief Button identifiers returned by the button reading function.
  */
 enum SHIELD_IDENTIFIER(buttons) {
-  BUTTON_RIGHT     = 0,
-  BUTTON_UP        = 1,
-  BUTTON_DOWN      = 2,
-  BUTTON_LEFT      = 3,
-  BUTTON_SELECT    = 4,
-  BUTTON_NONE      = 5
+  BTN_RIGHT     = 0,
+  BTN_UP        = 1,
+  BTN_DOWN      = 2,
+  BTN_LEFT      = 3,
+  BTN_SELECT    = 4,
+  BTN_NONE      = 5
 };
 
 /**
  * @brief Hardware configuration constants for the button ADC channel.
  */
 enum {
-  BUTTON_ADC_PORT_NUM  = 2,
-  BUTTON_ADC_PIN       = 0,
-  BUTTON_ADC_CHAN      = 0
+  BUTTONS_ADC_PORT_NUM  = 2,
+  BUTTONS_ADC_PIN       = 0,
+  BUTTONS_ADC_CHAN      = 0
 };
 
 /**
  * @brief Convert raw ADC reading to a button identifier.
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
- * BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BTN_RIGHT, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_SELECT,
+ * or BTN_NONE)
  */
 uint16_t SHIELD_IDENTIFIER(adc_to_button)();
 
@@ -136,16 +136,16 @@ uint16_t SHIELD_IDENTIFIER(adc_to_button)();
  * If interrupt mode is enabled, returns the cached button state.
  * Otherwise, performs a synchronous ADC conversion and returns the result.
  *
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
- * BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BTN_RIGHT, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_SELECT,
+ * or BTN_NONE)
  */
 uint8_t SHIELD_IDENTIFIER(button)();
 
 /**
  * @brief Read and debounce the currently pressed button.
  * @param long_press If non-zero, wait for a long press (held for ~2 seconds)
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
- * BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BTN_RIGHT, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_SELECT,
+ * or BTN_NONE)
  *
  * Reads the button with software debouncing. In interrupt mode, requires more
  * consecutive stable readings to filter noise. In polling mode, uses a shorter

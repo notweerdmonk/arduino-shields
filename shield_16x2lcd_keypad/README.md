@@ -45,24 +45,24 @@ int main(void) {
 
     while (1) {
         uint8_t btn = shield_16x2lcd_keypad_button();
-        if (btn == BUTTON_NONE) {
+        if (btn == BTN_NONE) {
             continue;
         }
 
         switch (btn) {
-            case BUTTON_RIGHT:
+            case BTN_RIGHT:
                 // Handle right button
                 break;
-            case BUTTON_UP:
+            case BTN_UP:
                 // Handle up button
                 break;
-            case BUTTON_DOWN:
+            case BTN_DOWN:
                 // Handle down button
                 break;
-            case BUTTON_LEFT:
+            case BTN_LEFT:
                 // Handle left button
                 break;
-            case BUTTON_SELECT:
+            case BTN_SELECT:
                 // Handle select button
                 break;
         }
@@ -159,7 +159,8 @@ void shield_16x2lcd_keypad_init(char use_interrupt);
 ```c
 /**
  * @brief Read the currently pressed button.
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT, BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BTN_RIGHT, BTN_UP, BTN_DOWN, BTN_LEFT, BTN_SELECT,
+ * or BTN_NONE)
  */
 uint8_t shield_16x2lcd_keypad_button(void);
 
@@ -174,12 +175,12 @@ uint16_t shield_16x2lcd_keypad_adc_to_button(void);
 
 ```c
 enum {
-    BUTTON_RIGHT     = 0,
-    BUTTON_UP        = 1,
-    BUTTON_DOWN      = 2,
-    BUTTON_LEFT      = 3,
-    BUTTON_SELECT    = 4,
-    BUTTON_NONE      = 5
+    BTN_RIGHT     = 0,
+    BTN_UP        = 1,
+    BTN_DOWN      = 2,
+    BTN_LEFT      = 3,
+    BTN_SELECT    = 4,
+    BTN_NONE      = 5
 };
 ```
 
@@ -187,10 +188,9 @@ enum {
 
 ```c
 enum {
-    BUTTON_ADC_PORT_NUM  = 2,   // ADC port number
-    BUTTON_ADC_PIN       = 0,   // ADC pin number
-    BUTTON_ADC_CHAN      = 0,   // ADC channel (ADC0)
-    BUTTON_DEBOUNCE_MS   = 50   // Debounce time in milliseconds
+    BUTTONS_ADC_PORT_NUM  = 2,   // ADC port number
+    BUTTONS_ADC_PIN       = 0,   // ADC pin number
+    BUTTONS_ADC_CHAN      = 0    // ADC channel (ADC0)
 };
 ```
 
