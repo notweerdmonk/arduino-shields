@@ -23,6 +23,8 @@
 
 .DEFAULT_GOAL = all
 
+PROJECT_PREFIX := ARDUINO_16X2LCD_KEYPAD_SHIELD
+
 PROJECT_ROOT := $(CURDIR)
 
 LIB_SRC_DIR = $(CURDIR)/src
@@ -31,22 +33,11 @@ LIB_DIR := $(PROJECT_ROOT)/lib
 
 TESTS_DIR := $(PROJECT_ROOT)/tests
 
-export DEP_LIBS_MODULES := avr-portable avr-utils avr-lcd
+BUILD_LIB := 1
 
-# This variable is defined at the top-level (project root level) Makefile to
-# include the required upper directories containing header files.
-# It needs to be defined on the command line to run make from any lower
-# directory.
-INCLUDE_DIRS = \
-config include port \
-$(foreach d, $(DEP_LIBS_MODULES), $(LIB_DIR)/$(d)/include) \
-$(foreach d, $(DEP_LIBS_MODULES), $(LIB_DIR)/$(d)/port)
-export INCLUDE_DIRS := $(foreach i, $(INCLUDE_DIRS), $(realpath $(i)))
+include $(PROJECT_ROOT)/arduino-shield-16x2lcd-keypad.mk
 
 all: build-lib build-tests
-
-$(LIB_DIR):
-	mkdir -p $(LIB_DIR)
 
 build-lib: | $(LIB_DIR)
 	$(MAKE) -C $(LIB_SRC_DIR)
@@ -65,7 +56,7 @@ help:
 	$(MAKE) -C $(LIB_SRC_DIR) help
 
 clean:
-	for dep_dir in $(DEP_LIBS_MODULES); do \
+	for dep_dir in $($(PROJECT_PREFIX)_DEP_LIBS_MODULES); do \
 		$(MAKE) -C "$(LIB_DIR)/$${dep_dir}" clean; \
 	done
 	$(MAKE) -C $(LIB_SRC_DIR) clean

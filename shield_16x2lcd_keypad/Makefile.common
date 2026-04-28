@@ -21,6 +21,11 @@
 # SOFTWARE.
 #
 
+DEVICE = atmega328p
+ifeq ($(CLOCK),)
+export CLOCK = 16000000
+endif
+
 ifeq ($(BUILD_HOST),)
 
 AVR_CC = avr-gcc
@@ -28,11 +33,6 @@ AVR_AR = avr-ar
 AVR_OBJCOPY = avr-objcopy
 AVR_OBJDUMP = avr-objdump
 AVR_SIZE = avr-size
-
-DEVICE = atmega328p
-ifeq ($(CLOCK),)
-export CLOCK = 16000000
-endif
 
 ifeq ($(DEVICE),atmega2560)
 PROGRAMMER = wiring
@@ -54,35 +54,35 @@ override CFLAGS += -DPROJECT_ROOT=$(PROJECT_ROOT)
 
 # Enable runtime UART configuration
 ifneq ($(strip $(RUNTIMECONF)),)
-override CFLAGS += -DAVR_BF_RUNTIME_CONFIG
+override CFLAGS += -DARDUINO_16X2LCD_KEYPAD_SHIELD_RUNTIME_CONFIG
 endif
 
 # Enable use of UART in I/O streams (stdin/stdout/stderr)
 ifneq ($(strip $(IOSTREAM)),)
-override CFLAGS += -DAVR_BF_IOSTREAM
+override CFLAGS += -DARDUINO_16X2LCD_KEYPAD_SHIELD_IOSTREAM
 endif
 
 # Enable UART input pattern match
 ifneq ($(strip $(MATCH)),)
-override CFLAGS += -DAVR_BF_MATCH
+override CFLAGS += -DARDUINO_16X2LCD_KEYPAD_SHIELD_MATCH
 endif
 
 # Use strncmp for pattern matching
 ifneq ($(strip $(STRNCMP)),)
-override CFLAGS += -DAVR_BF_STRNCMP_MATCH
+override CFLAGS += -DARDUINO_16X2LCD_KEYPAD_SHIELD_STRNCMP_MATCH
 endif
 
 # Emit a trigger signal that can be used by logic analyser to start capture
 ifneq ($(strip $(TRIGGER)),)
-override CFLAGS += -DAVR_BF_EMIT_TRIGGER
+override CFLAGS += -DARDUINO_16X2LCD_KEYPAD_SHIELD_EMIT_TRIGGER
 endif
 
 # SIM denotes that source code will compiled for simulation
 ifneq ($(strip $(SIM)),)
-override CFLAGS += -DAVR_BF_SIMULATION -DDEVICE_NAME=$(DEVICE)
+override CFLAGS += -DARDUINO_16X2LCD_KEYPAD_SHIELD_SIMULATION -DDEVICE_NAME=$(DEVICE)
 else
 
-HAS_CONFIG = $(shell grep -o "^#define AVR_BF_SIMULATION.*$$" $(PROJECT_ROOT)/config/config.h)
+HAS_CONFIG = $(shell grep -o "^#define ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMULATION.*$$" $(PROJECT_ROOT)/config/config.h)
 ifneq ($(HAS_CONFIG),)
 override CFLAGS += -DDEVICE_NAME=$(DEVICE)
 endif
@@ -91,17 +91,17 @@ endif
 
 # Denotes that source code will be compiled for off-target testing
 ifneq ($(strip $(SIMTEST)),)
-override CFLAGS += -DAVR_BF_SIMTEST -DDEVICE_NAME=$(DEVICE)
+override CFLAGS += -DARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST -DDEVICE_NAME=$(DEVICE)
 endif
 
 # Demo mode with serial communication program
 ifneq ($(strip $(DEMO)),)
-override CFLAGS += -DAVR_BF_DEMO
+override CFLAGS += -DARDUINO_16X2LCD_KEYPAD_SHIELD_DEMO
 endif
 
 # Enable debug build with debugging information and symbols
 ifneq ($(strip $(DEBUG)),)
-override CFLAGS += -g -DAVR_BF_DEBUG -fstack-usage
+override CFLAGS += -g -DARDUINO_16X2LCD_KEYPAD_SHIELD_DEBUG -fstack-usage
 endif
 
 # Preserve compilation intermediaries
@@ -109,7 +109,7 @@ ifneq ($(strip $(SAVETEMPS)),)
 override CFLAGS += -save-temps
 else
 
-HAS_CONFIG = $(shell grep -o "^#define AVR_BF_SAVE_TEMPS.*$$" $(PROJECT_ROOT)/config/config.h)
+HAS_CONFIG = $(shell grep -o "^#define ARDUINO_16X2LCD_KEYPAD_SHIELD_SAVE_TEMPS.*$$" $(PROJECT_ROOT)/config/config.h)
 ifneq ($(HAS_CONFIG),)
 override CFLAGS += -save-temps
 endif
@@ -125,7 +125,7 @@ ifneq ($(strip $(OPTIM)),)
 override CFLAGS += $(OPTIM)
 else
 
-HAS_CONFIG = $(shell grep -o "^#define AVR_BF_OPTIM.*$$" $(PROJECT_ROOT)/config/config.h)
+HAS_CONFIG = $(shell grep -o "^#define ARDUINO_16X2LCD_KEYPAD_SHIELD_OPTIM.*$$" $(PROJECT_ROOT)/config/config.h)
 ifneq ($(HAS_CONFIG),)
 override CFLAGS += $(shell echo "$(HAS_CONFIG)" | cut -d' ' -f3)
 else
@@ -136,7 +136,7 @@ endif
 
 endif # !BUILD_HOST
 
-ERROR_REPORTING = -Wall -Wfatal-errors
+ERROR_REPORTING = -Wall -Wextra -Werror -Wfatal-errors
 
 ifeq ($(BUILD_HOST),)
 
@@ -153,7 +153,7 @@ ifeq ($(PKG_CONFIG),)
 else
     $(info pkg-config found: $(PKG_CONFIG))
 		override CFLAGS += $(shell $(PKG_CONFIG) --cflags simavr-avr)
-		INCLUDE += $(shell $(PKG_CONFIG) --cflags-only-I simavr-avr)
+		$$(PROJECT_PREFIX)_INCLUDE += $(shell $(PKG_CONFIG) --cflags-only-I simavr-avr)
 		LDFLAGS += $(shell $(PKG_CONFIG) --libs simavr-avr)
 endif
 
@@ -161,27 +161,40 @@ ifeq ($(strip $(SIMAVR)),)
 SIMAVR := $(shell command -v simavr)
 endif
 
-COMPILE = $(AVR_CC) -mmcu=$(DEVICE) -fshort-enums $(ERROR_REPORTING) $(CFLAGS) -DF_CPU=$(CLOCK) $(INCLUDE)
+COMPILE = $(AVR_CC) -mmcu=$(DEVICE) -fshort-enums $(ERROR_REPORTING) $(CFLAGS) -DF_CPU=$(CLOCK)
 ifneq ($(strip $(RELEASE)),)
 OPTIMIZATION = -Os
 CFLAGS = $(CFLAGS:-O%=-Os)
 CFLAGS = $(CFLAGS:-save-temps:)
-COMPILE = $(AVR)GCC) -mmcu=$(DEVICE) -fshort-enums $(ERROR_REPORTING) $(CFLAGS) -DF_CPU=$(CLOCK) $(INCLUDE)
+COMPILE = $(AVR)GCC) -mmcu=$(DEVICE) -fshort-enums $(ERROR_REPORTING) $(CFLAGS) -DF_CPU=$(CLOCK)
 endif
 
-DEP_LIBS_LIB_DIRS := $(foreach d, $(DEP_LIBS_MODULES), $(LIB_DIR)/$(d)/lib)
-define DEP_LIBS_DIRS
-$(LIB_DIR)/$(1)
-endef
-#export DEP_LIBS_DIRS := $(value DEP_LIBS_DIRS)
+ARCHIVE := $(AVR_AR) rc
 
 define BUILD_DEP_LIBS =
-$(MAKE) -C $(call DEP_LIBS_DIRS,$@)
+$(MAKE) -C $(LIB_DIR)/$(@)
 endef
-#export BUILD_DEP_LIBS := $(value BUILD_DEP_LIBS)
 
-$(DEP_LIBS_MODULES):
-		$(BUILD_DEP_LIBS)
+define MAKE_DEP_LIB_DIR_VAR
+	export $$(shell echo $(1) | sed 's/[- ]/_/g' | tr 'a-z' 'A-Z')_LIB_DIR := $(LIB_DIR)/$(1)/lib
+endef
+
+define MAKE_DEP_ROOT_DIR_VAR
+	export $$(shell echo $(1) | sed 's/[- ]/_/g' | tr 'a-z' 'A-Z')_ROOT_DIR := $(LIB_DIR)/$(1)
+endef
+
+$($(PROJECT_PREFIX)_DEP_LIBS_MODULES):
+	$(BUILD_DEP_LIBS)
+
+$(LIB_DIR):
+	mkdir -p $(LIB_DIR)
+
+ifneq ($(CURDIR),$(PROJECT_ROOT)/src)
+
+$(LIB):
+	$(MAKE) -C $(PROJECT_ROOT)/src
+
+endif
 
 %.o: %.S
 	$(COMPILE) -x assembler-with-cpp -c $< -o $@
@@ -247,6 +260,12 @@ serial-monitor:
 	#putty -sercfg "8,1,9600,n,N" -serial /dev/ttyACM0
 
 endif # !BUILD_HOST
+
+INCLUDE_DIRS := $(foreach i, $(INCLUDE_DIRS), $(realpath $(i)))
+INCLUDE_HEADERS := $(foreach dir, $(abspath $(INCLUDE_DIRS)), $(wildcard $(dir)/*.h))
+INCLUDE := $(foreach i, $(INCLUDE_DIRS), -I$(realpath $(i)))
+
+override CFLAGS += $(INCLUDE)
 
 help:
 	@echo "=== Build Targets ==="

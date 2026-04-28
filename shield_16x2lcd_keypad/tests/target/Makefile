@@ -23,23 +23,39 @@
 
 .DEFAULT_GOAL = all
 
+PROJECT_PREFIX := ARDUINO_16X2LCD_KEYPAD_SHIELD
+
 PROJECT_ROOT := $(realpath ../../)
 
-ifeq ($(INCLUDE_DIRS),)
-INCLUDE_DIRS := $(PROJECT_ROOT)/config $(PROJECT_ROOT)/include $(PROJECT_ROOT)/port
-INCLUDE_DIRS := $(foreach i, $(INCLUDE_DIRS), $(realpath $(i)))
-endif
+LIB_DIR := $(PROJECT_ROOT)/lib
 
-INCLUDE_DIRS += $(realpath .)
+include $(PROJECT_ROOT)/arduino-shield-16x2lcd-keypad.mk
 
-INCLUDE += $(foreach i, $(INCLUDE_DIRS), -I$(realpath $(i)))
-INCLUDE_HEADERS = $(foreach dir, $(abspath $(INCLUDE_DIRS)), $(wildcard $(dir)/*.h))
+INCLUDE_DIRS := $(realpath .)
 
 TARGET_NAME = main
 TARGET = $(TARGET_NAME).elf
 TARGET_HEX = $(TARGET_NAME).hex
 
-SOURCES = $(wildcard *.c)
+LIB_NAME = shield_16x2lcd_keypad
+LIB = lib$(LIB_NAME).a
+
+include $(PROJECT_ROOT)/Makefile.common
+
+$(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(eval $(call MAKE_DEP_LIB_DIR_VAR,$(d))))
+$(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(eval $(call MAKE_DEP_ROOT_DIR_VAR,$(d))))
+
+-include $(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(LIB_DIR)/$(d)/$(d).mk)
+
+DEP_SOURCES := $(wildcard *.c)
+DEP_OBJECTS = $(DEP_SOURCES:.c=.o)
+DEP_C_DEPS = $(DEP_SOURCES:.c=.d)
+DEP_PREPROCESSOR_OUTPUTS = $(DEP_SOURCES:.c=.i)
+DEP_ASSEMBLY_OUTPUTS = $(DEP_SOURCES:.c=.s)
+DEP_STACK_USAGE_REPORTS = $(DEP_SOURCES:.c=.su)
+DEP_ASSEMBLY_LISTINGS = $(DEP_SOURCES:.c=.lst)
+
+SOURCES = $(TARGET_NAME).c
 OBJECTS = $(SOURCES:.c=.o)
 C_DEPS = $(SOURCES:.c=.d)
 PREPROCESSOR_OUTPUTS = $(SOURCES:.c=.i)
@@ -47,28 +63,11 @@ ASSEMBLY_OUTPUTS = $(SOURCES:.c=.s)
 STACK_USAGE_REPORTS = $(SOURCES:.c=.su)
 ASSEMBLY_LISTINGS = $(SOURCES:.c=.lst)
 
-LIB_DIR := $(PROJECT_ROOT)/lib
-
-LIB_NAME = shield16x2keypadlcd
-LIB = lib$(LIB_NAME).a
-
-DEP_LIBS_NAMES := lcd
-DEP_LIBS := $(foreach d, $(DEP_LIBS_NAMES), lib$(d).a)
-
-LDFLAGS += -L$(LIB_DIR) $(foreach l, $(DEP_LIBS_LIB_DIRS), -L$(l))
-
-LDLIBS = -l$(LIB_NAME) $(foreach l, $(DEP_LIBS_NAMES), -l$(l))
-
-include $(PROJECT_ROOT)/Makefile.common
-
 all: $(TARGET_HEX) size
 
-$(OBJECTS): $(SOURCES) $(INCLUDE_HEADERS)
+$(OBJECTS): $(SOURCES) $($(PROJECT_PREFIX)_INCLUDE_HEADERS)
 
-$(LIB_DIR)/$(LIB):
-	$(MAKE) -C $(PROJECT_ROOT)/src
-
-$(TARGET): $(OBJECTS) $(LIB_DIR)/$(LIB) | $(DEP_LIBS_MODULES)
+$(TARGET): $(OBJECTS) $(LIB) | $($(PROJECT_PREFIX)_DEP_LIBS_MODULES)
 	$(COMPILE) -o $@ $(OBJECTS) $(LDFLAGS) $(LDLIBS)
 
 # TODO: add EEPROM section
@@ -88,5 +87,12 @@ load: all
 	@echo Nothing to do
 
 clean:
-	rm -f $(OBJECTS) $(C_DEPS) $(PREPROCESSOR_OUTPUTS) $(ASSEMBLY_OUTPUT) \
-		$(STACK_USAGE_REPORTS) $(ASSEMBLY_LISTINGS) $(TARGET_HEX) $(TARGET)
+	rm -f \
+		$(OBJECTS) \
+		$(C_DEPS) \
+		$(PREPROCESSOR_OUTPUTS) \
+		$(ASSEMBLY_OUTPUTS) \
+		$(ASSEMBLY_LISTINGS) \
+		$(STACK_USAGE_REPORTS) \
+		$(TARGET_HEX) \
+		$(TARGET)

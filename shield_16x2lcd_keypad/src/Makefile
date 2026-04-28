@@ -23,21 +23,37 @@
 
 .DEFAULT_GOAL = all
 
+PROJECT_PREFIX := ARDUINO_16X2LCD_KEYPAD_SHIELD
+
 PROJECT_ROOT := $(realpath ../)
 
-ifeq ($(INCLUDE_DIRS),)
-INCLUDE_DIRS := $(PROJECT_ROOT)/config $(PROJECT_ROOT)/include $(PROJECT_ROOT)/port
-INCLUDE_DIRS := $(foreach i, $(INCLUDE_DIRS), $(realpath $(i)))
-endif
+LIB_DIR := $(PROJECT_ROOT)/lib
 
-INCLUDE_DIRS += $(realpath .)
+BUILD_LIB := 1
 
-INCLUDE += $(foreach i, $(INCLUDE_DIRS), -I$(realpath $(i)))
-INCLUDE_HEADERS = $(foreach dir, $(abspath $(INCLUDE_DIRS)), $(wildcard $(dir)/*.h))
+include $(PROJECT_ROOT)/arduino-shield-16x2lcd-keypad.mk
+
+INCLUDE_DIRS := $(realpath .)
+
+LIB_NAME = shield16x2lcdkeypad
+LIB = lib$(LIB_NAME).a
+
+include $(PROJECT_ROOT)/Makefile.common
+
+$(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(eval $(call MAKE_DEP_LIB_DIR_VAR,$(d))))
+$(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(eval $(call MAKE_DEP_ROOT_DIR_VAR,$(d))))
+
+-include $(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(LIB_DIR)/$(d)/$(d).mk)
 
 DEP_SOURCES := $(wildcard *.c)
-SOURCES := $(wildcard *.c)
+DEP_OBJECTS = $(DEP_SOURCES:.c=.o)
+DEP_C_DEPS = $(DEP_SOURCES:.c=.d)
+DEP_PREPROCESSOR_OUTPUTS = $(DEP_SOURCES:.c=.i)
+DEP_ASSEMBLY_OUTPUTS = $(DEP_SOURCES:.c=.s)
+DEP_STACK_USAGE_REPORTS = $(DEP_SOURCES:.c=.su)
+DEP_ASSEMBLY_LISTINGS = $(DEP_SOURCES:.c=.lst)
 
+SOURCES := shield_16x2lcd_keypad.c
 OBJECTS = $(SOURCES:.c=.o)
 C_DEPS = $(SOURCES:.c=.d)
 PREPROCESSOR_OUTPUTS = $(SOURCES:.c=.i)
@@ -45,28 +61,22 @@ ASSEMBLY_OUTPUTS = $(SOURCES:.c=.s)
 STACK_USAGE_REPORTS = $(SOURCES:.c=.su)
 ASSEMBLY_LISTINGS = $(SOURCES:.c=.lst)
 
-LIB_DIR := $(PROJECT_ROOT)/lib
-
-LIB_NAME = shield16x2keypadlcd
-LIB = lib$(LIB_NAME).a
-
-include $(PROJECT_ROOT)/Makefile.common
-
-ARCHIVE := $(AVR_AR) rc
-
 all: $(LIB_DIR)/$(LIB)
 
-$(OBJECTS): $(DEP_SOURCES) $(INCLUDE_HEADERS)
+$(OBJECTS): $(DEP_SOURCES) $($(PROJECT_PREFIX)_INCLUDE_HEADERS)
 
 $(LIB): $(OBJECTS)
 	$(ARCHIVE) $(LIB) $(OBJECTS)
-
-$(LIB_DIR):
-	mkdir -p $(LIB_DIR)
 
 $(LIB_DIR)/$(LIB): $(LIB) | $(LIB_DIR)
 	cp $(LIB) $(LIB_DIR)
 
 clean:
-	rm -f $(LIB) $(OBJECTS) $(C_DEPS) $(PREPROCESSOR_OUTPUTS) $(ASSEMBLY_OUTPUT) \
-		$(STACK_USAGE_REPORTS) $(ASSEMBLY_LISTINGS)
+	rm -f \
+		$(LIB) \
+		$(OBJECTS) \
+		$(C_DEPS) \
+		$(PREPROCESSOR_OUTPUTS) \
+		$(ASSEMBLY_OUTPUTS) \
+		$(ASSEMBLY_LISTINGS) \
+		$(STACK_USAGE_REPORTS)
