@@ -31,15 +31,16 @@
 #include <util/delay.h>
 #include <avr/sleep.h>
 #include <avr_portable.h>
+#include <avr_utility.h>
 
 #include <shield_16x2lcd_keypad.h>
 
 #if defined ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMULATION || defined ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
 
-#define MCU_NAME(m) STRINGIFY(m)
+#define MCU_NAME(m) AVR_UTIL_STRINGIFY(m)
 #define VCD_FILE(m) \
-  STRINGIFY(PROJECT_ROOT)STRINGIFY(/simulation/)\
-  STRINGIFY(m)STRINGIFY(_uart_trace.vcd)
+  AVR_UTIL_STRINGIFY(PROJECT_ROOT)AVR_UTIL_STRINGIFY(/simulation/)\
+  AVR_UTIL_STRINGIFY(m)AVR_UTIL_STRINGIFY(_uart_trace.vcd)
 
 #include <avr_mcu_section.h>
 AVR_MCU(F_CPU, MCU_NAME(DEVICE_NAME));
@@ -76,7 +77,7 @@ const struct avr_mmcu_vcd_trace_t _avr_lcd_trace[]  _MMCU_ = {
 
 #ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_BUFFERED
 
-ISR(TIMER2_OVF_vect) {
+ISR(PORT_TIMER2_OVF_VECT) {
   avr_lcd_display();
 }
 
@@ -99,7 +100,7 @@ int main() {
       .ctl.rs = 12,
       .ctl.en = 13,
       .ctl.rw = 14,
-      .ctl.bl = AVR_UTIL_AVR_UTIL_PIN_NC,
+      .ctl.bl = AVR_UTIL_PIN_NC,
 #else
       .ctl.rs = 8,
       .ctl.en = 9,
