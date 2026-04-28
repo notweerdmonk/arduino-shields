@@ -277,7 +277,7 @@ int main() {
   _delay_ms(100);
 
   for (;;) {
-    uint16_t btn = shield_16x2lcd_keypad_button();
+    uint8_t btn = shield_16x2lcd_keypad_debounce_button(0);
     if (btn == BUTTON_NONE) {
       continue;
     }

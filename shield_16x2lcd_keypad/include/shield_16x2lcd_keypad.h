@@ -42,13 +42,15 @@
 
 /**
  * @brief Generate a shield-prefixed identifier.
- * @param x Suffix to append (e.g., SHIELD_IDENTIFIER(init) expands to shield_16x2lcd_keypad_init)
+ * @param x Suffix to append (e.g., SHIELD_IDENTIFIER(init) expands to
+ * shield_16x2lcd_keypad_init)
  */
 #define SHIELD_IDENTIFIER(x) \
   AVR_UTIL_CONCAT(AVR_UTIL_CONCAT(AVR_UTIL_CONCAT(shield_, SHIELD_NAME), _), x)
 
 /**
- * @brief Generate an internal (private) shield identifier with double-underscore prefix.
+ * @brief Generate an internal (private) shield identifier with
+ * double-underscore prefix.
  * @param x Suffix to append
  */
 #define SHIELD_IDENTIFIER_INTERNAL(x) \
@@ -91,6 +93,7 @@
  * used to identify which button is pressed on the resistor ladder.
  */
 enum {
+  BUTTON_TOLERANCE  = 50,
   BUTTON_RIGHT_VAL  = 50,
   BUTTON_UP_VAL     = 146,
   BUTTON_DOWN_VAL   = 329,
@@ -117,13 +120,13 @@ enum SHIELD_IDENTIFIER(buttons) {
 enum {
   BUTTON_ADC_PORT_NUM  = 2,
   BUTTON_ADC_PIN       = 0,
-  BUTTON_ADC_CHAN      = 0,
-  BUTTON_DEBOUNCE_MS   = 50
+  BUTTON_ADC_CHAN      = 0
 };
 
 /**
  * @brief Convert raw ADC reading to a button identifier.
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT, BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
+ * BUTTON_SELECT, or BUTTON_NONE)
  */
 uint16_t SHIELD_IDENTIFIER(adc_to_button)();
 
@@ -133,13 +136,28 @@ uint16_t SHIELD_IDENTIFIER(adc_to_button)();
  * If interrupt mode is enabled, returns the cached button state.
  * Otherwise, performs a synchronous ADC conversion and returns the result.
  *
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT, BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
+ * BUTTON_SELECT, or BUTTON_NONE)
  */
 uint8_t SHIELD_IDENTIFIER(button)();
 
 /**
+ * @brief Read and debounce the currently pressed button.
+ * @param long_press If non-zero, wait for a long press (held for ~2 seconds)
+ * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
+ * BUTTON_SELECT, or BUTTON_NONE)
+ *
+ * Reads the button with software debouncing. In interrupt mode, requires more
+ * consecutive stable readings to filter noise. In polling mode, uses a shorter
+ * debounce window. If long_press is enabled, waits for the button to be held
+ * for an extended period before returning.
+ */
+uint8_t SHIELD_IDENTIFIER(debounce_button)(uint8_t long_press);
+
+/**
  * @brief Initialize the keypad button reading hardware.
- * @param use_interrupt If non-zero, enable ADC interrupt for automatic button sampling.
+ * @param use_interrupt If non-zero, enable ADC interrupt for automatic button
+ * sampling.
  *
  * Configures the ADC with AVCC reference and 128 prescaler.
  * Performs an initial conversion to prime the system.

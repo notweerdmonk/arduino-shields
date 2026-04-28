@@ -60,27 +60,32 @@ uint16_t SHIELD_IDENTIFIER(adc_to_button)() {
   switch (val) {
     case 0 ... BUTTON_RIGHT_VAL:
       return BUTTON_RIGHT;
-    case BUTTON_RIGHT_VAL + 1 ... BUTTON_UP_VAL:
+    case BUTTON_UP_VAL - BUTTON_TOLERANCE ... BUTTON_UP_VAL + BUTTON_TOLERANCE:
       return BUTTON_UP;
-    case BUTTON_UP_VAL + 1 ... BUTTON_DOWN_VAL:
+    case BUTTON_DOWN_VAL - BUTTON_TOLERANCE ... BUTTON_DOWN_VAL + BUTTON_TOLERANCE:
       return BUTTON_DOWN;
-    case BUTTON_DOWN_VAL + 1 ...  BUTTON_LEFT_VAL:
+    case BUTTON_LEFT_VAL - BUTTON_TOLERANCE ... BUTTON_LEFT_VAL + BUTTON_TOLERANCE:
       return BUTTON_LEFT;
-    case BUTTON_LEFT_VAL + 1 ... BUTTON_SELECT_VAL:
+    case BUTTON_SELECT_VAL - BUTTON_TOLERANCE ... BUTTON_SELECT_VAL + BUTTON_TOLERANCE:
       return BUTTON_SELECT;
+    default:
+      ;
   }
   return BUTTON_NONE;
 }
 
 /**
  * @brief Read the currently pressed button on the keypad.
- * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT, BUTTON_SELECT, or BUTTON_NONE)
+ * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
+ * BUTTON_SELECT, or BUTTON_NONE)
  *
  * If interrupt mode is enabled, returns the cached button state.
  * Otherwise, performs a synchronous ADC conversion and returns the result.
  */
 uint8_t SHIELD_IDENTIFIER(button)() {
   if (PORT_ADC_IS_INTERRUPT_ENABLED()) {
+    /* Wait for ADC ISR to complete */
+    while (PORT_ADC_IS_INTERRUPT_FLAG_SET());
     return SHIELD_IDENTIFIER_INTERNAL(button);
   }
 
@@ -89,16 +94,65 @@ uint8_t SHIELD_IDENTIFIER(button)() {
 
   /* Wait for conversion to complete */
   while (PORT_ADC_IS_CONVERTING());
-  //while (!PORT_ADC_IS_INTERRUPT_FLAG_SET());
-  /* Clear ADIF by writing one to it */
-  //PORT_ADC_CLEAR_INTERRUPT_FLAG();
 
   return SHIELD_IDENTIFIER(adc_to_button)();
 }
 
 /**
+ * @brief Read and debounce the currently pressed button.
+ * @param long_press If non-zero, wait for a long press (held for ~2 seconds)
+ * @return Button identifier (BUTTON_RIGHT, BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT,
+ * BUTTON_SELECT, or BUTTON_NONE)
+ *
+ * Reads the button with software debouncing. In interrupt mode, requires more
+ * consecutive stable readings (1024 samples) to filter noise. In polling mode,
+ * uses a shorter debounce window (256 samples). If long_press is enabled, waits
+ * for the button to be held for an extended period before returning.
+ */
+uint8_t SHIELD_IDENTIFIER(debounce_button)(uint8_t long_press) {
+  enum {
+    BUTTON_DEBOUNCE_COUNT = 256,
+    BUTTON_DEBOUNCE_COUNT_WITH_INTERRUPT = 1024
+  };
+  static uint8_t last_button = BUTTON_NONE;
+  static uint16_t debounce_counter = 0;
+
+  uint8_t current_button = SHIELD_IDENTIFIER(button)();
+
+  do {
+    if (current_button == BUTTON_NONE) {
+      break;
+    }
+
+    if (PORT_ADC_IS_INTERRUPT_ENABLED()) {
+      if (++debounce_counter < BUTTON_DEBOUNCE_COUNT_WITH_INTERRUPT) {
+        return BUTTON_NONE;
+      }
+    } else if (++debounce_counter < BUTTON_DEBOUNCE_COUNT) {
+      return BUTTON_NONE;
+    }
+
+    current_button = SHIELD_IDENTIFIER(button)();
+
+    if (last_button == current_button) {
+      if (!long_press) {
+        current_button = BUTTON_NONE;
+      }
+      break;
+    }
+
+    last_button = current_button;
+  } while (0);
+
+  debounce_counter = 0;
+
+  return current_button;
+}
+
+/**
  * @brief Initialize the keypad button reading hardware.
- * @param use_interrupt If non-zero, enable ADC interrupt for automatic button sampling.
+ * @param use_interrupt If non-zero, enable ADC interrupt for automatic button
+ * sampling.
  *
  * Configures the ADC with AVCC reference and 128 prescaler.
  * Performs an initial conversion to prime the system.
