@@ -34,6 +34,7 @@
  * ladder on ADC0.
  */
 
+#include <shield_16x2lcd_keypad_config.h>
 #include <avr_utility.h>
 
 /** @brief Shield name identifier used in macro expansion. */

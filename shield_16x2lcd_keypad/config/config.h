@@ -31,9 +31,108 @@
  * shield-specific features before compilation.
  */
 
-#ifndef __SHIELD_16x2LCD_KEYPAD_H_
-#define __SHIELD_16x2LCD_KEYPAD_H_
+#ifndef _SHIELD_16x2LCD_KEYPAD_CONFIG_H_
+#define _SHIELD_16x2LCD_KEYPAD_CONFIG_H_
+
+/* Versioning */
+#define MAJOR_VERSION 1
+#define MINOR_VERSION 0
+#define REVISION      0
+
+/* F_CPU */
+/* !!! IMPORTANT !!! always define F_CPU before including any AVR headers */
+#ifndef F_CPU
+#error *** F_CPU not defined! ***
+#endif
+
+/******************************************************************************/
+/* Project Configuration Flags */
+/******************************************************************************/
+
+/**
+ * @defgroup Project configuration
+ * @{
+ */
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_RUNTIME_CONFIG
+ * @brief
+ * Enable runtime hardware representation selection (call lcd_set_pins with
+ * config). When enabled, overrides any other hardware representation mode.
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_RUNTIME_CONFIG
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_UART_IOSTREAM
+ * @brief
+ * Enable use of UART in I/O streams (stdin/stdout/stderr)
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_UART_IOSTREAM
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_UART_MATCH
+ * @brief
+ * Enable UART input pattern match
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_UART_MATCH
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_STRNCMP_MATCH
+ * @brief
+ * Use strncmp for pattern matching
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_STRNCMP_MATCH
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_EMIT_TRIGGER
+ * @brief
+ * Emit a trigger signal that can be used by logic analyser to start capture
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_EMIT_TRIGGER
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMULATION
+ * @brief
+ * SIM denotes that source code will compiled for simulation
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMULATION
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
+ * @brief
+ * Denotes that source code will be compiled for off-target testing
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_DEMO
+ * @brief
+ * Demo mode with serial communication program
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_DEMO
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_DEBUG
+ * @brief
+ * Enable debug build with debugging information and symbols
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_DEBUG
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_SAVE_TEMPS
+ * @brief
+ * Preserve compilation intermediaries
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_SAVE_TEMPS
+
+/**
+ * @def ARDUINO_16X2LCD_KEYPAD_SHIELD_OPTIM
+ * @brief
+ * Set the compiler optimization level (-O0, -O1, -O2, -O3, -Os, etc.)
+ */
+// #define ARDUINO_16X2LCD_KEYPAD_SHIELD_OPTIM -O2
+
+/*@}*/
 
 
-
-#endif /* __SHIELD_16x2LCD_KEYPAD_H_ */
+#endif /* _SHIELD_16x2LCD_KEYPAD_CONFIG_H_ */

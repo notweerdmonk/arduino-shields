@@ -34,7 +34,7 @@
 
 #include <shield_16x2lcd_keypad.h>
 
-#if defined AVR_LCD_SIMULATION || defined AVR_LCD_SIMTEST
+#if defined ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMULATION || defined ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
 
 #define MCU_NAME(m) STRINGIFY(m)
 #define VCD_FILE(m) \
@@ -72,9 +72,9 @@ const struct avr_mmcu_vcd_trace_t _avr_lcd_trace[]  _MMCU_ = {
   },
 };
 
-#endif /* AVR_LCD_SIMULATION || defined AVR_LCD_SIMTEST */
+#endif /* ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMULATION || defined ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST */
 
-#ifdef AVR_LCD_BUFFERED
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_BUFFERED
 
 ISR(TIMER2_OVF_vect) {
   avr_lcd_display();
@@ -84,18 +84,18 @@ ISR(TIMER2_OVF_vect) {
 
 int main() {
 
-#ifdef AVR_LCD_BUFFERED
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_BUFFERED
 
     PORT_TIMER2_SET_CS(32);
     PORT_TIMER2_ENABLE_OVERFLOW_INTERRUPT();
 
 #endif
 
-#ifdef AVR_LCD_RUNTIME_HARDWARE_REPR
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_RUNTIME_HARDWARE_REPR
 
   avr_lcd_set_pins(&(avr_lcd_pins_t) { 
     .mode = ABSOLUTE_PIN_NUMBERS | BUS_4BIT,
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .ctl.rs = 12,
       .ctl.en = 13,
       .ctl.rw = 14,
@@ -110,7 +110,7 @@ int main() {
       .data.pins.d1 = AVR_UTIL_PIN_NC,
       .data.pins.d2 = AVR_UTIL_PIN_NC,
       .data.pins.d3 = AVR_UTIL_PIN_NC,
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .data.pins.d4 = 8,
       .data.pins.d5 = 9,
       .data.pins.d6 = 10,
@@ -123,10 +123,10 @@ int main() {
 #endif
   });
 
-#elif defined AVR_LCD_USE_PORT_ADDR
+#elif defined ARDUINO_16X2LCD_KEYPAD_SHIELD_USE_PORT_ADDR
 
   avr_lcd_set_pins(&(avr_lcd_pins_t) {
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .data_port_addr = &PORTB,
       .ctl_port_addr = &PORTB,
       .ctl.rs = 4,
@@ -141,17 +141,17 @@ int main() {
       .ctl.rw = AVR_UTIL_PIN_NC,
       .ctl.bl = 2,
 #endif
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .data.d4 = 0,
 #else
       .data.d4 = 4,
 #endif
   });
 
-#elif defined AVR_LCD_USE_ABSOLUTE_PIN_NUMBERS
+#elif defined ARDUINO_16X2LCD_KEYPAD_SHIELD_USE_ABSOLUTE_PIN_NUMBERS
 
   avr_lcd_set_pins(&(avr_lcd_pins_t) {
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .ctl.rs = 12,
       .ctl.en = 13,
       .ctl.rw = 14,
@@ -166,7 +166,7 @@ int main() {
       .data.pins.d1 = AVR_UTIL_PIN_NC,
       .data.pins.d2 = AVR_UTIL_PIN_NC,
       .data.pins.d3 = AVR_UTIL_PIN_NC,
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .data.pins.d4 = 8,
       .data.pins.d5 = 9,
       .data.pins.d6 = 10,
@@ -179,10 +179,10 @@ int main() {
 #endif
   });
 
-#elif defined AVR_LCD_USE_RELATIVE_PIN_NUMBERS
+#elif defined ARDUINO_16X2LCD_KEYPAD_SHIELD_USE_RELATIVE_PIN_NUMBERS
 
   avr_lcd_set_pins(&(avr_lcd_pins_t) { 
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .data_port_num = 1,
       .ctl_port_num = 1,
       .ctl.rs = 4,
@@ -201,10 +201,10 @@ int main() {
 #endif
   });
 
-#elif defined AVR_LCD_USE_NONCONTIGUOUS_DATA_PINS
+#elif defined ARDUINO_16X2LCD_KEYPAD_SHIELD_USE_NONCONTIGUOUS_DATA_PINS
 
   avr_lcd_set_pins(&(avr_lcd_pins_t) { 
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .ctl.rs = 4,
       .ctl.en = 5,
       .ctl.rw = 6,
@@ -215,7 +215,7 @@ int main() {
       .ctl.rw = AVR_UTIL_PIN_NC,
       .ctl.bl = 2,
 #endif
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .data.pins.d4 = 0,
       .data.pins.d5 = 1,
       .data.pins.d6 = 2,
@@ -231,7 +231,7 @@ int main() {
 #else
 
   avr_lcd_set_pins(&(avr_lcd_pins_t) { 
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .ctl.rs = 4,
       .ctl.en = 5,
       .ctl.rw = 6,
@@ -242,7 +242,7 @@ int main() {
       .ctl.rw = AVR_UTIL_PIN_NC,
       .ctl.bl = 2,
 #endif
-#ifdef AVR_LCD_SIMTEST
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_SIMTEST
       .data.d4 = 0,
 #else
       .data.d4 = 4,
@@ -253,7 +253,7 @@ int main() {
 
   avr_lcd_reset();
 
-#ifdef AVR_LCD_RUNTIME_HARDWARE_REPR
+#ifdef ARDUINO_16X2LCD_KEYPAD_SHIELD_RUNTIME_HARDWARE_REPR
   avr_lcd_setup(
       0,
       LCD_CMD_DISPLAY_CONTROL
