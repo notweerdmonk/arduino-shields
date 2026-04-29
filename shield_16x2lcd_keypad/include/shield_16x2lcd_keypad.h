@@ -106,12 +106,13 @@ enum {
  * @brief Button identifiers returned by the button reading function.
  */
 enum SHIELD_IDENTIFIER(buttons) {
-  BTN_RIGHT     = 0,
-  BTN_UP        = 1,
-  BTN_DOWN      = 2,
-  BTN_LEFT      = 3,
-  BTN_SELECT    = 4,
-  BTN_NONE      = 5
+  BTN_RIGHT = 0,
+  BTN_UP,
+  BTN_DOWN,
+  BTN_LEFT,
+  BTN_SELECT,
+  BTN_NONE,
+  BTN_BUSY
 };
 
 /**

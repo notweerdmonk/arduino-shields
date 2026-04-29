@@ -84,9 +84,10 @@ uint16_t SHIELD_IDENTIFIER(adc_to_button)() {
  */
 uint8_t SHIELD_IDENTIFIER(button)() {
   if (PORT_ADC_IS_INTERRUPT_ENABLED()) {
-    /* Wait for ADC ISR to complete */
-    while (PORT_ADC_IS_INTERRUPT_FLAG_SET());
-    return SHIELD_IDENTIFIER_INTERNAL(button);
+    /* Return BTN_BUSY if ADC ISR has not completed */
+    return PORT_ADC_IS_INTERRUPT_FLAG_SET() ?
+      BTN_BUSY :
+      SHIELD_IDENTIFIER_INTERNAL(button);
   }
 
   PORT_ADC_SET_CHAN(BUTTONS_ADC_CHAN);
@@ -120,33 +121,39 @@ uint8_t SHIELD_IDENTIFIER(debounce_button)(uint8_t long_press) {
   uint8_t current_button = SHIELD_IDENTIFIER(button)();
 
   do {
-    if (current_button == BTN_NONE) {
+    if (current_button == BTN_BUSY) {
+      break;
+    } else if (current_button == BTN_NONE) {
+      debounce_counter = 0;
       break;
     }
 
-    if (PORT_ADC_IS_INTERRUPT_ENABLED()) {
-      if (++debounce_counter < BTN_DEBOUNCE_COUNT_WITH_INTERRUPT) {
-        return BTN_NONE;
-      }
-    } else if (++debounce_counter < BTN_DEBOUNCE_COUNT) {
-      return BTN_NONE;
+    if (
+        ++debounce_counter <
+        (
+          PORT_ADC_IS_INTERRUPT_ENABLED()
+            ? BTN_DEBOUNCE_COUNT_WITH_INTERRUPT :
+            BTN_DEBOUNCE_COUNT
+        )
+    ) {
+      break;
+    } else {
+      debounce_counter = 0;
     }
 
-    current_button = SHIELD_IDENTIFIER(button)();
-
-    if (last_button == current_button) {
+    if ((current_button = SHIELD_IDENTIFIER(button)()) == BTN_BUSY) {
+      break;
+    } else if (last_button == current_button) {
       if (!long_press) {
-        current_button = BTN_NONE;
+        break;
       }
-      break;
+      return current_button;
     }
 
-    last_button = current_button;
+    return last_button = current_button;
   } while (0);
 
-  debounce_counter = 0;
-
-  return current_button;
+  return BTN_NONE;
 }
 
 /**
